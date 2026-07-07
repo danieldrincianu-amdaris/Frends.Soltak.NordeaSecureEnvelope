@@ -1,0 +1,10 @@
+{
+  "Tasks": [
+    {
+      "TaskMethod": "Frends.Soltak.NordeaSecureEnvelope.SignProcessor.SignXML"
+    },
+    {
+      "TaskMethod": "Frends.Soltak.NordeaSecureEnvelope.SignProcessor.VerifySignAndUnwrap"
+    }
+  ]
+}
