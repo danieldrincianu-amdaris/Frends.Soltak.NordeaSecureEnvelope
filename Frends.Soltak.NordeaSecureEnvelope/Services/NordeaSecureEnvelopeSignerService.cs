@@ -18,7 +18,6 @@ namespace Frends.Soltak.NordeaSecureEnvelope.Services
             string senderId,
             string signerId,
             string softwareId,
-            string? executionSerial,
             string environment,
             string fileType,
             string inputPath,
@@ -32,7 +31,7 @@ namespace Frends.Soltak.NordeaSecureEnvelope.Services
             byte[] payloadBytes = File.ReadAllBytes(inputPath);
 
             var xmlDoc = BuildApplicationRequestXml(
-                senderId, signerId, softwareId, executionSerial, environment, fileType, payloadBytes);
+                senderId, signerId, softwareId, environment, fileType, payloadBytes);
 
             SignXmlDocument(xmlDoc, cert);
 
@@ -82,7 +81,6 @@ namespace Frends.Soltak.NordeaSecureEnvelope.Services
             string senderId,
             string signerId,
             string softwareId,
-            string? executionSerial,
             string environment,
             string fileType,
             byte[] payloadBytes)
@@ -106,10 +104,6 @@ namespace Frends.Soltak.NordeaSecureEnvelope.Services
             root.AppendChild(CreateElement("TargetId", signerId));
             root.AppendChild(CreateElement("SoftwareId", softwareId));
             root.AppendChild(CreateElement("FileType", fileType));
-
-            if (!string.IsNullOrWhiteSpace(executionSerial))
-                root.AppendChild(CreateElement("ExecutionSerial", executionSerial));
-
             root.AppendChild(CreateElement("Content", Convert.ToBase64String(payloadBytes)));
 
             return xmlDoc;

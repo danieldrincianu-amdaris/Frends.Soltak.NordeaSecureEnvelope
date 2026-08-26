@@ -19,7 +19,6 @@ namespace Frends.Soltak.NordeaSecureEnvelope
                 senderId: input.SenderId,
                 signerId: input.SignerId,
                 softwareId: input.SoftwareId,
-                executionSerial: input.ExecutionSerial,
                 environment: input.Environment,
                 fileType: input.FileType,
                 inputPath: input.InputPath,
@@ -58,7 +57,7 @@ namespace Frends.Soltak.NordeaSecureEnvelope
                 payload = DecompressGzip(payload);
             }
 
-            File.WriteAllBytes(input.OutputPath, payload);
+            File.WriteAllBytes(input.OutputPath, FormatXmlIfPossible(payload));
             Console.WriteLine($"Payload extracted and saved to: {input.OutputPath}");
 
             return new Output { OutputPath = input.OutputPath };
@@ -71,6 +70,31 @@ namespace Frends.Soltak.NordeaSecureEnvelope
             using var outputStream = new MemoryStream();
             gzipStream.CopyTo(outputStream);
             return outputStream.ToArray();
+        }
+
+        private static byte[] FormatXmlIfPossible(byte[] data)
+        {
+            try
+            {
+                var xmlDoc = new XmlDocument();
+                xmlDoc.LoadXml(System.Text.Encoding.UTF8.GetString(data));
+
+                using var ms = new MemoryStream();
+                using var writer = new XmlTextWriter(ms, System.Text.Encoding.UTF8)
+                {
+                    Formatting = Formatting.Indented,
+                    IndentChar = ' ',
+                    Indentation = 2
+                };
+                xmlDoc.WriteContentTo(writer);
+                writer.Flush();
+                return ms.ToArray();
+            }
+            catch
+            {
+                // Not XML — return the original bytes unchanged
+                return data;
+            }
         }
     }
 }

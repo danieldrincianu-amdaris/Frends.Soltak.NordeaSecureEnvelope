@@ -18,9 +18,6 @@ namespace Frends.Soltak.NordeaSecureEnvelope
         /// <summary>Software ID identifying your application.</summary>
         public string SoftwareId { get; set; }
 
-        /// <summary>Optional unique execution serial number for this request.</summary>
-        public string? ExecutionSerial { get; set; }
-
         /// <summary>Environment — typically "PRODUCTION" or "TEST".</summary>
         public string Environment { get; set; }
 
