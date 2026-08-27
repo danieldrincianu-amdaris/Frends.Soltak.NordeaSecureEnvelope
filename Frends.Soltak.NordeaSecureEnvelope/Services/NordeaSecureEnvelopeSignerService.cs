@@ -85,27 +85,33 @@ namespace Frends.Soltak.NordeaSecureEnvelope.Services
             string fileType,
             byte[] payloadBytes)
         {
-            var xmlDoc = new XmlDocument { PreserveWhitespace = true };
-
-            XmlElement CreateElement(string name, string value)
+            // Build with indentation so the saved file is human-readable.
+            // The whitespace text nodes must exist before signing so that the
+            // canonical form is consistent between sign and verify.
+            var sb = new System.Text.StringBuilder();
+            var writerSettings = new XmlWriterSettings
             {
-                var el = xmlDoc.CreateElement(name, ApplicationRequestNamespace);
-                el.InnerText = value;
-                return el;
+                Indent = true,
+                IndentChars = "  ",
+                OmitXmlDeclaration = true
+            };
+
+            using (var writer = XmlWriter.Create(sb, writerSettings))
+            {
+                writer.WriteStartElement("ApplicationRequest", ApplicationRequestNamespace);
+                writer.WriteElementString("CustomerId", ApplicationRequestNamespace, senderId);
+                writer.WriteElementString("Command",     ApplicationRequestNamespace, "UploadFile");
+                writer.WriteElementString("Timestamp",   ApplicationRequestNamespace, XmlConvert.ToString(DateTimeOffset.UtcNow));
+                writer.WriteElementString("Environment", ApplicationRequestNamespace, environment);
+                writer.WriteElementString("TargetId",    ApplicationRequestNamespace, signerId);
+                writer.WriteElementString("SoftwareId",  ApplicationRequestNamespace, softwareId);
+                writer.WriteElementString("FileType",    ApplicationRequestNamespace, fileType);
+                writer.WriteElementString("Content",     ApplicationRequestNamespace, Convert.ToBase64String(payloadBytes));
+                writer.WriteEndElement();
             }
 
-            var root = xmlDoc.CreateElement("ApplicationRequest", ApplicationRequestNamespace);
-            xmlDoc.AppendChild(root);
-
-            root.AppendChild(CreateElement("CustomerId", senderId));
-            root.AppendChild(CreateElement("Command", "UploadFile"));
-            root.AppendChild(CreateElement("Timestamp", XmlConvert.ToString(DateTimeOffset.UtcNow)));
-            root.AppendChild(CreateElement("Environment", environment));
-            root.AppendChild(CreateElement("TargetId", signerId));
-            root.AppendChild(CreateElement("SoftwareId", softwareId));
-            root.AppendChild(CreateElement("FileType", fileType));
-            root.AppendChild(CreateElement("Content", Convert.ToBase64String(payloadBytes)));
-
+            var xmlDoc = new XmlDocument { PreserveWhitespace = true };
+            xmlDoc.LoadXml(sb.ToString());
             return xmlDoc;
         }
 
